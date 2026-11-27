@@ -24,11 +24,12 @@ const fmt=n=>n.toFixed(1).replace('.',',');
 function msg(t,ms=4000){$('msg').textContent=t;$('msg').style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').style.display='none',ms)}
 S.rot=+(store.g('tpc_rot')||0);
 
-/* guias: o story usa metade da altura; 01 recorta mais alto (yf 0,30), 02 em 0,40 */
+/* guias do locutor: o fundo é trocado depois, então a gravação só precisa de você
+   centralizado, do peito para cima, sempre no mesmo tamanho (igual para 01 e 02) */
 function guides(){
-  const s1=cur()==='s1', yf=s1?0.30:0.40;
-  $('band').style.top=(yf*50)+'%';
-  $('head').style.top=(yf*50+(s1?17:9))+'%';
+  $('band').style.top='25%';   // área que vai para a montagem: 1080x960 no meio do quadro
+  $('head').style.top='31%';   // topo da cabeça
+  $('eye').style.top='42%';    // linha dos olhos
 }
 $('story').onchange=guides;
 
@@ -59,7 +60,7 @@ async function camOn(){
     const h=+$('res').value;
     S.stream=await navigator.mediaDevices.getUserMedia({
       video:{facingMode:'user',width:{ideal:h===2160?3840:1920},height:{ideal:h===2160?2160:1080},frameRate:{ideal:30,max:30}},
-      audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
+      audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     const v=$('cam');v.srcObject=S.stream;try{await v.play()}catch(e){}
     setCanvas();
     setTimeout(()=>{const vs=S.stream.getVideoTracks()[0].getSettings();
