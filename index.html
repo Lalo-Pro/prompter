@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Prompter">
 <title>Take3d Prompter</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -16,8 +16,10 @@
 <section id="setup">
   <div id="camwrap">
     <canvas id="cv" width="1080" height="1920"></canvas>
-    <div id="band"><span>área do story</span></div>
+    <div id="band"><span>área do locutor</span></div>
     <div id="head"><span>topo da cabeça</span></div>
+    <div id="eye" style="position:absolute;left:30%;right:30%;border-top:1px dashed rgba(255,255,255,.6);pointer-events:none"><span style="position:absolute;right:0;top:-20px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000">olhos</span></div>
+    <div style="position:absolute;top:25%;height:50%;left:50%;border-left:1px dashed rgba(255,255,255,.35);pointer-events:none"></div>
     <div id="meter"><i id="lvl"></i></div>
     <div id="info">câmera desligada</div>
   </div>
@@ -74,6 +76,6 @@
 
 <div id="msg"></div>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
