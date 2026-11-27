@@ -1,23 +1,21 @@
 {
 const ROT={
 s1:`! nome antigo · nome novo · mudou o foco · puxar pro próximo
-Oi, eu sou o Lohan.
 Se você me acompanha desde a Lohan Projetos, tenho uma novidade:
 agora a gente é a Take3d.
-Mudou o nome, e mudou o foco.
-No próximo story eu te conto qual.`,
+Mudou o nome, e mudou o foco.`,
 s2:`! o que faz · pra quem · a diferença · o ganho
-A gente cria vídeos e animações para quem precisa convencer alguém:
-um investidor, uma diretoria, um cliente.
-Em vez de mostrar uma planta parada,
-a gente mostra o espaço funcionando, com gente dentro,
-como esse espaço aqui em cima.
-E quando a pessoa enxerga,
-fica muito mais fácil dizer sim.`};
+A gente cria vídeos e animações iguais a esse aqui em cima
+Feitas para quem já tem uma boa ideia de empreendimento físico: lojas, prédios, mas precisa que outras pessoas enxerguem o valor dela
+Em vez de mostrar uma planta , ou um 3d parado
+a gente mostra o espaço funcionando, com gente dentro, como será de verdade
+no futuro
+E quando outras pessoas enxergam,
+fica muito mais fácil dizerem sim.`};
 const $=id=>document.getElementById(id);
 const S={stream:null,rec:null,chunks:[],wps:2.6,run:false,y:0,acc:0,last:0,lvl:0,noise:0,talk:false,hang:0,wake:null,blob:null,mime:'',rot:0,ac:null,heard:0,calib:[]};
 const store={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
-const cur=()=>$('story').value, text=()=>store.g('tpc_'+cur())||ROT[cur()];
+const cur=()=>$('story').value, text=()=>store.g('tpc2_'+cur())||ROT[cur()];
 const words=t=>t.split('\n').filter(l=>!l.startsWith('!')).join(' ').split(/\s+/).filter(Boolean).length;
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toFixed(1).replace('.',',');
@@ -161,8 +159,8 @@ $('saveBtn').onclick=async()=>{
 $('againBtn').onclick=()=>{$('done').style.display='none';$('setup').style.display='flex';$('out').removeAttribute('src')};
 
 $('edBtn').onclick=()=>{$('ta').value=text();$('edit').style.display='flex'};
-$('saveTxt').onclick=()=>{store.s('tpc_'+cur(),$('ta').value);$('edit').style.display='none'};
-$('resetTxt').onclick=()=>{store.d('tpc_'+cur());$('ta').value=ROT[cur()]};
+$('saveTxt').onclick=()=>{store.s('tpc2_'+cur(),$('ta').value);$('edit').style.display='none'};
+$('resetTxt').onclick=()=>{store.d('tpc2_'+cur());$('ta').value=ROT[cur()]};
 $('closeTxt').onclick=()=>{$('edit').style.display='none'};
 
 setCanvas();guides();render();draw();
