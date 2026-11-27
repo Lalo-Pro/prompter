@@ -82,12 +82,12 @@ function audio(){
       if(S.calib)S.calib.push(S.lvl);
       if(S.lvl>0.0005)S.heard=performance.now();
       const thr=Math.max(0.003,S.noise*2.2);
-      if(S.noise&&S.lvl>thr){S.talk=true;S.hang=0.6}
+      if(S.noise&&S.lvl>thr){S.talk=true;S.hang=0.6;S.spoke=true}
       const p=Math.min(100,S.lvl/Math.max(thr,0.003)*50);
       $('lvl').style.height=p+'%';$('pmi').style.width=p+'%';
       requestAnimationFrame(loop)};
     loop();
-  }catch(e){msg('Sem leitura do microfone; usando ritmo fixo.');$('mode').value='fixo'}
+  }catch(e){msg('Não consegui ler o nível do microfone. A gravação continua; arraste o texto com o dedo.',6000)}
 }
 
 /* teleprompter */
@@ -103,13 +103,12 @@ function tick(ts){
   if(!S.run)return;
   const dt=Math.min(0.1,(ts-S.last)/1000);S.last=ts;S.acc+=dt;
   if(S.hang>0){S.hang-=dt;if(S.hang<=0)S.talk=false}
-  // microfone mudo há 2 s: passa sozinho para ritmo fixo
-  if($('mode').value==='voz'&&performance.now()-S.heard>2000&&S.acc>2){$('mode').value='fixo';msg('Microfone sem sinal: passei para ritmo fixo.')}
+  // pela voz: o texto só anda enquanto você fala; em silêncio fica parado esperando (nunca troca de modo sozinho)
   const moving=$('mode').value==='fixo'||S.talk;
   if(moving)S.y+=pxps()*dt;
   $('txt').style.transform=`translateY(${lineY()-S.y}px)`;
   $('el').textContent=fmt(S.acc);
-  $('vad').textContent=$('mode').value==='fixo'?'ritmo fixo':(S.talk?'falando ▸':'pausa');
+  $('vad').textContent=$('mode').value==='fixo'?'ritmo fixo':(S.talk?'falando ▸':(S.spoke?'pausa':'aguardando voz…'));
   requestAnimationFrame(tick);
 }
 $('slow').onclick=()=>{S.wps=Math.max(1.6,+(S.wps-.2).toFixed(1));render()};
@@ -130,7 +129,7 @@ async function play(){
   S.rec.ondataavailable=e=>{if(e.data&&e.data.size)S.chunks.push(e.data)};
   S.rec.onstop=finish;
   try{S.wake=await navigator.wakeLock?.request('screen')}catch(e){}
-  render();S.y=0;S.acc=0;S.talk=false;S.heard=performance.now();
+  render();S.y=0;S.acc=0;S.talk=false;S.spoke=false;S.heard=performance.now();
   $('setup').style.display='none';$('prompt').style.display='flex';
   $('mark').style.top=(lineY()-10)+'px';$('txt').style.transform=`translateY(${lineY()}px)`;
   S.rec.start(1000);
