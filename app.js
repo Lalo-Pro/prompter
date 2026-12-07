@@ -91,7 +91,7 @@ function audio(){
       $('lvl').style.height=p+'%';$('pmi').style.width=p+'%';
       requestAnimationFrame(loop)};
     loop();
-  }catch(e){msg('Sem leitura do microfone; usando ritmo fixo.');$('mode').value='fixo'}
+  }catch(e){msg('Sem leitura do microfone: o texto só rola com a voz. Confira a permissão do microfone.',8000)}
 }
 
 /* teleprompter */
@@ -107,13 +107,13 @@ function tick(ts){
   if(!S.run)return;
   const dt=Math.min(0.1,(ts-S.last)/1000);S.last=ts;S.acc+=dt;
   if(S.hang>0){S.hang-=dt;if(S.hang<=0)S.talk=false}
-  // microfone mudo há 2 s: passa sozinho para ritmo fixo
-  if($('mode').value==='voz'&&performance.now()-S.heard>2000&&S.acc>2){$('mode').value='fixo';msg('Microfone sem sinal: passei para ritmo fixo.')}
-  const moving=$('mode').value==='fixo'||S.talk;
+  // rolagem só pela voz (regra do Lohan, 07/12): sem ritmo fixo, nem automático nem por opção
+  if(performance.now()-S.heard>3000&&S.acc>3&&!S.warned){S.warned=true;msg('Microfone sem sinal: o texto só rola quando você fala.',5000)}
+  const moving=S.talk;
   if(moving)S.y+=pxps()*dt;
   $('txt').style.transform=`translateY(${lineY()-S.y}px)`;
   $('el').textContent=fmt(S.acc);
-  $('vad').textContent=$('mode').value==='fixo'?'ritmo fixo':(S.talk?'falando ▸':'pausa');
+  $('vad').textContent=S.talk?'falando ▸':'pausa';
   requestAnimationFrame(tick);
 }
 $('slow').onclick=()=>{S.wps=Math.max(1.6,+(S.wps-.2).toFixed(1));render()};
@@ -134,7 +134,7 @@ async function play(){
   S.rec.ondataavailable=e=>{if(e.data&&e.data.size)S.chunks.push(e.data)};
   S.rec.onstop=finish;
   try{S.wake=await navigator.wakeLock?.request('screen')}catch(e){}
-  render();S.y=0;S.acc=0;S.talk=false;S.heard=performance.now();
+  render();S.y=0;S.acc=0;S.talk=false;S.warned=false;S.heard=performance.now();
   $('setup').style.display='none';$('prompt').style.display='flex';
   $('mark').style.top=(lineY()-10)+'px';$('txt').style.transform=`translateY(${lineY()}px)`;
   S.rec.start(1000);
