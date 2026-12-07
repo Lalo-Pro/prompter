@@ -1,17 +1,21 @@
 {
 const ROT={
-s1:`! nome antigo · nome novo · mudou o foco · puxar pro próximo
-Se você me acompanha desde a Lohan Projetos, tenho uma novidade:
-agora a gente é a Take3d.
-Mudou o nome, e mudou o foco.`,
-s2:`! o que faz · pra quem · a diferença · o ganho
-A gente cria vídeos e animações iguais a esse aqui em cima
-Feitas para quem já tem uma boa ideia de empreendimento físico: lojas, prédios, mas precisa que outras pessoas enxerguem o valor dela
-Em vez de mostrar uma planta , ou um 3d parado
-a gente mostra o espaço funcionando, com gente dentro, como será de verdade
-no futuro
-E quando outras pessoas enxergam,
-fica muito mais fácil dizerem sim.`};
+b1:`! investidor não lê planta · decide pelo que enxerga
+Seu investidor não vai ler a planta do seu projeto.
+Ele vai decidir pelo que conseguir enxergar.`,
+b2:`! planta e tabela pedem imaginação · quem imagina demais adia
+Planta, tabela de áreas, imagem parada:
+tudo isso pede que ele imagine o resto.
+E quem precisa imaginar demais adia a decisão.`,
+b3:`! mostrar funcionando antes de existir · lugar, terreno, pessoas, tipologias
+Na Take3d, a gente mostra o espaço funcionando antes de ele existir:
+o lugar, o terreno, as pessoas circulando,
+cada tipologia com a área na tela.`,
+b4:`! foi assim no hotel de Campos do Jordão
+Foi assim no hotel de Campos do Jordão que eu mostrei aqui.`,
+b5:`! projeto para investidores · me chama · começa pela ordem das cenas
+Se você tem um projeto para apresentar a investidores, me chama.
+A gente começa pela ordem das cenas.`};
 const $=id=>document.getElementById(id);
 const S={stream:null,rec:null,chunks:[],wps:2.6,run:false,y:0,acc:0,last:0,lvl:0,noise:0,talk:false,hang:0,wake:null,blob:null,mime:'',rot:0,ac:null,heard:0,calib:[]};
 const store={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -82,12 +86,12 @@ function audio(){
       if(S.calib)S.calib.push(S.lvl);
       if(S.lvl>0.0005)S.heard=performance.now();
       const thr=Math.max(0.003,S.noise*2.2);
-      if(S.noise&&S.lvl>thr){S.talk=true;S.hang=0.6;S.spoke=true}
+      if(S.noise&&S.lvl>thr){S.talk=true;S.hang=0.6}
       const p=Math.min(100,S.lvl/Math.max(thr,0.003)*50);
       $('lvl').style.height=p+'%';$('pmi').style.width=p+'%';
       requestAnimationFrame(loop)};
     loop();
-  }catch(e){msg('Não consegui ler o nível do microfone. A gravação continua; arraste o texto com o dedo.',6000)}
+  }catch(e){msg('Sem leitura do microfone; usando ritmo fixo.');$('mode').value='fixo'}
 }
 
 /* teleprompter */
@@ -103,12 +107,13 @@ function tick(ts){
   if(!S.run)return;
   const dt=Math.min(0.1,(ts-S.last)/1000);S.last=ts;S.acc+=dt;
   if(S.hang>0){S.hang-=dt;if(S.hang<=0)S.talk=false}
-  // pela voz: o texto só anda enquanto você fala; em silêncio fica parado esperando (nunca troca de modo sozinho)
+  // microfone mudo há 2 s: passa sozinho para ritmo fixo
+  if($('mode').value==='voz'&&performance.now()-S.heard>2000&&S.acc>2){$('mode').value='fixo';msg('Microfone sem sinal: passei para ritmo fixo.')}
   const moving=$('mode').value==='fixo'||S.talk;
   if(moving)S.y+=pxps()*dt;
   $('txt').style.transform=`translateY(${lineY()-S.y}px)`;
   $('el').textContent=fmt(S.acc);
-  $('vad').textContent=$('mode').value==='fixo'?'ritmo fixo':(S.talk?'falando ▸':(S.spoke?'pausa':'aguardando voz…'));
+  $('vad').textContent=$('mode').value==='fixo'?'ritmo fixo':(S.talk?'falando ▸':'pausa');
   requestAnimationFrame(tick);
 }
 $('slow').onclick=()=>{S.wps=Math.max(1.6,+(S.wps-.2).toFixed(1));render()};
@@ -129,7 +134,7 @@ async function play(){
   S.rec.ondataavailable=e=>{if(e.data&&e.data.size)S.chunks.push(e.data)};
   S.rec.onstop=finish;
   try{S.wake=await navigator.wakeLock?.request('screen')}catch(e){}
-  render();S.y=0;S.acc=0;S.talk=false;S.spoke=false;S.heard=performance.now();
+  render();S.y=0;S.acc=0;S.talk=false;S.heard=performance.now();
   $('setup').style.display='none';$('prompt').style.display='flex';
   $('mark').style.top=(lineY()-10)+'px';$('txt').style.transform=`translateY(${lineY()}px)`;
   S.rec.start(1000);
@@ -144,7 +149,7 @@ function finish(){
   try{S.wake&&S.wake.release()}catch(e){}
   S.blob=new Blob(S.chunks,{type:S.mime||'video/mp4'});
   const ext=(S.mime||'').includes('webm')?'webm':'mp4';
-  const name=`story${cur()==='s1'?'01':'02'}_${new Date().toTimeString().slice(0,8).replace(/:/g,'')}.${ext}`;
+  const name=`bloco0${cur().slice(1)}_${new Date().toTimeString().slice(0,8).replace(/:/g,'')}.${ext}`;
   const url=URL.createObjectURL(S.blob);
   $('out').src=url;$('dl').href=url;$('dl').download=name;$('saveBtn').dataset.name=name;
   $('meta').textContent=`${name} · ${cv.width}×${cv.height} · ${fmt(S.acc)} s · ${(S.blob.size/1048576).toFixed(1)} MB`;
